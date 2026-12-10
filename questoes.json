@@ -1,0 +1,92 @@
+[
+  {
+    "id": 101,
+    "tipo": "Prova Anterior",
+    "origem": "CFC 2023.1 - Consulplan",
+    "disciplina": "Contabilidade Geral",
+    "enunciado": "Uma sociedade empresária adquiriu uma máquina para uso em suas atividades operacionais em 01/01/2021 pelo valor de R$ 120.000,00. A vida útil estimada da máquina foi de 10 anos e o seu valor residual foi estimado em R$ 20.000,00. Considerando que a empresa utiliza o método das quotas constantes (linear) para o cálculo da depreciação, qual é o valor contábil líquido dessa máquina em 31/12/2022?",
+    "alternativas": {
+      "A": "R$ 80.000,00",
+      "B": "R$ 96.000,00",
+      "C": "R$ 100.000,00",
+      "D": "R$ 110.000,00"
+    },
+    "correta": "C",
+    "explicacao": "1. Valor Depreciável = Custo (R$ 120.000) - Valor Residual (R$ 20.000) = R$ 100.000,00.\n2. Depreciação Anual = R$ 100.000 / 10 anos = R$ 10.000,00 por ano.\n3. Em 31/12/2022 passaram-se 2 anos completos (2021 e 2022), logo a Depreciação Acumulada é de R$ 20.000,00.\n4. Valor Contábil Líquido = Custo (R$ 120.000) - Depreciação Acumulada (R$ 20.000) = R$ 100.000,00."
+  },
+  {
+    "id": 102,
+    "tipo": "Prova Anterior",
+    "origem": "CFC 2022.2 - Consulplan",
+    "disciplina": "Contabilidade de Custos",
+    "enunciado": "Uma indústria fabrica um único produto e apresentou os seguintes dados em determinado mês:\n- Matéria-prima consumida: R$ 40.000,00\n- Mão de obra direta: R$ 25.000,00\n- Custos indiretos de fabricação: R$ 15.000,00\n- Despesas administrativas e de vendas: R$ 12.000,00\n\nSabendo que foram produzidas 4.000 unidades no período e não havia estoques iniciais ou finais de produtos em elaboração, qual é o custo unitário de produção pelo Custeio por Absorção?",
+    "alternativas": {
+      "A": "R$ 16,25",
+      "B": "R$ 20,00",
+      "C": "R$ 23,00",
+      "D": "R$ 19,25"
+    },
+    "correta": "B",
+    "explicacao": "No Custeio por Absorção, todos os custos de produção (diretos e indiretos) são alocados aos produtos. As despesas NÃO entram no custo do produto.\nCusto Total = MP (40.000) + MOD (25.000) + CIF (15.000) = R$ 80.000,00.\nCusto Unitário = R$ 80.000,00 / 4.000 unidades = R$ 20,00 por unidade."
+  },
+  {
+    "id": 103,
+    "tipo": "Prova Anterior",
+    "origem": "CFC 2023.2 - Consulplan",
+    "disciplina": "Ética Profissional",
+    "enunciado": "De acordo com a NBC PG 01 – Código de Ética Profissional do Contador, a transgressão de preceito desta Norma constitui infração ética, sancionada, segundo a gravidade, com a aplicação de uma das seguintes penalidades, EXCETO:",
+    "alternativas": {
+      "A": "Advertência reservada.",
+      "B": "Censura reservada.",
+      "C": "Censura pública.",
+      "D": "Suspensão do exercício profissional."
+    },
+    "correta": "D",
+    "explicacao": "As penalidades éticas previstas na NBC PG 01 são apenas: Advertência Reservada, Censura Reservada e Censura Pública. A 'Suspensão do exercício profissional' é penalidade legal/disciplinar prevista no Decreto-Lei nº 9.295/46, e não da NBC PG 01."
+  },
+  {
+    "id": 201,
+    "tipo": "Inédita",
+    "origem": "Inédita 2024 - Estilo FGV/CFC",
+    "disciplina": "Teoria da Contabilidade",
+    "enunciado": "Segundo a NBC TG Estrutura Conceitual (CPC 00 R2), para que um elemento patrimonial seja reconhecido como um Ativo no Balanço Patrimonial da entidade, ele deve atender à definição de:",
+    "alternativas": {
+      "A": "Um recurso econômico presente controlado pela entidade como resultado de eventos passados.",
+      "B": "Um bem tangível de propriedade jurídica exclusiva da empresa que gere caixa imediato.",
+      "C": "Uma obrigação presente da entidade de transferir um recurso econômico decorrente de fatos passados.",
+      "D": "Qualquer saída de caixa que resulte em expectativa de benefícios tributários futuros."
+    },
+    "correta": "A",
+    "explicacao": "Definição literal do CPC 00 (R2), item 4.3: 'Ativo é um recurso econômico presente controlado pela entidade como resultado de eventos passados. Recurso econômico é um direito que tem o potencial de produzir benefícios econômicos.'"
+  },
+  {
+    "id": 202,
+    "tipo": "Inédita",
+    "origem": "Inédita 2024 - Estilo FGV/CFC",
+    "disciplina": "Auditoria Contábil",
+    "enunciado": "Nos termos da NBC TA 200 (Objetivos Gerais do Auditor Independente), a postura que inclui uma mente questionadora, atenta a condições que possam indicar possível distorção decorrente de erro ou fraude, e a avaliação crítica das evidências é denominada:",
+    "alternativas": {
+      "A": "Segurança absoluta.",
+      "B": "Ceticismo profissional.",
+      "C": "Julgamento arbitrário.",
+      "D": "Risco de detecção residual."
+    },
+    "correta": "B",
+    "explicacao": "O Ceticismo Profissional é a postura indispensável exigida do auditor que envolve manter uma mente questionadora durante todo o trabalho."
+  },
+  {
+    "id": 203,
+    "tipo": "Inédita",
+    "origem": "Inédita 2024 - Estilo FGV/CFC",
+    "disciplina": "Perícia Contábil",
+    "enunciado": "Conforme a NBC TP 01 (R1) – Perícia Contábil, o documento escrito no qual os peritos assistentes indicados pelas partes registram as suas considerações e conclusões técnicas é formalmente denominado:",
+    "alternativas": {
+      "A": "Laudo Pericial Contábil.",
+      "B": "Parecer Pericial Contábil.",
+      "C": "Relatório de Auditoria Independente.",
+      "D": "Termo de Diligência Pericial."
+    },
+    "correta": "B",
+    "explicacao": "O Perito do Juízo (nomeado pelo juiz) emite o 'Laudo Pericial Contábil'. Já o Perito Assistente (indicado pelas partes) emite o 'Parecer Pericial Contábil'."
+  }
+]
