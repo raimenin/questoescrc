@@ -32,7 +32,6 @@
             <div class="flex flex-wrap gap-3 w-full sm:w-auto">
                 <select id="filter-discipline" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5">
                     <option value="todas">📚 Todas as Disciplinas</option>
-                    <!-- Disciplinas carregadas dinamicamente -->
                 </select>
 
                 <select id="filter-type" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5">
@@ -69,7 +68,7 @@
 
                 <!-- Botão Confirmar -->
                 <div class="mt-6 flex justify-end">
-                    <button id="btn-submit" onclick="checkAnswer()" disabled class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-6 rounded-lg transition">
+                    <button id="btn-submit" onclick="checkAnswer()" disabled class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-6 rounded-lg transition shadow-sm">
                         Confirmar Resposta
                     </button>
                 </div>
@@ -99,13 +98,15 @@
         Preparatório CFC • Hospedado no GitHub Pages
     </footer>
 
-    <!-- Lógica JavaScript -->
+    <!-- Lógica JavaScript Corrigida -->
     <script>
         let allQuestions = [];
         let filteredQuestions = [];
         let currentIndex = 0;
-        let selectedOption = null;
-        let userAnswers = {};
+        
+        let tempAnswers = {}; // Armazena o clique atual antes de confirmar { idQuestao: 'A' }
+        let userAnswers = {}; // Armazena as respostas confirmadas { idQuestao: 'A' }
+        
         let scoreCorrect = 0;
         let scoreWrong = 0;
 
@@ -124,12 +125,12 @@
                 console.error("Erro:", error);
                 document.getElementById('q-text').innerHTML = `
                     <div class="text-rose-600 font-bold">Não foi possível carregar as questões.</div>
-                    <p class="text-sm text-slate-600 mt-2">Dica: Se você estiver testando localmente sem servidor, os navegadores bloqueiam o comando <code>fetch</code> por segurança (CORS). No GitHub Pages isso funcionará 100%.</p>
+                    <p class="text-sm text-slate-600 mt-2">Dica: Se estiver testando no computador, utilize o Live Server do VS Code ou publique no GitHub Pages para permitir requisições locais.</p>
                 `;
             }
         }
 
-        // 2. Preencher dropdown de disciplinas automaticamente
+        // 2. Preencher dropdown de disciplinas
         function populateDisciplineFilter() {
             const select = document.getElementById('filter-discipline');
             const disciplines = [...new Set(allQuestions.map(q => q.disciplina))].sort();
@@ -169,8 +170,8 @@
             }
 
             const q = filteredQuestions[currentIndex];
-            selectedOption = userAnswers[q.id] || null;
             const isAnswered = userAnswers.hasOwnProperty(q.id);
+            const currentSelected = isAnswered ? userAnswers[q.id] : tempAnswers[q.id];
 
             document.getElementById('question-counter').innerText = `Questão ${currentIndex + 1} de ${filteredQuestions.length}`;
             document.getElementById('q-discipline').innerText = q.disciplina;
@@ -183,27 +184,30 @@
                 ? "bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-1 rounded"
                 : "bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded";
 
-            // Renderizar Alternativas
+            // Renderizar Alternativas (A, B, C, D)
             const container = document.getElementById('options-container');
             container.innerHTML = "";
 
             ['A', 'B', 'C', 'D'].forEach(letter => {
                 const btn = document.createElement('button');
-                btn.className = `w-full text-left p-4 rounded-lg border transition flex items-start gap-3 ${getOptionStyle(letter, q.correta, isAnswered)}`;
+                btn.type = "button";
+                btn.className = `w-full text-left p-4 rounded-lg border transition flex items-start gap-3 cursor-pointer ${getOptionStyle(letter, q.correta, currentSelected, isAnswered)}`;
                 btn.disabled = isAnswered;
                 btn.onclick = () => selectOption(letter);
 
                 btn.innerHTML = `
-                    <span class="font-bold px-2.5 py-0.5 rounded text-sm border ${getBadgeStyle(letter, q.correta, isAnswered)}">${letter}</span>
+                    <span class="font-bold px-2.5 py-0.5 rounded text-sm border ${getBadgeStyle(letter, q.correta, currentSelected, isAnswered)}">${letter}</span>
                     <span class="text-slate-700 font-medium">${q.alternativas[letter]}</span>
                 `;
                 container.appendChild(btn);
             });
 
+            // Botão Confirmar
             const btnSubmit = document.getElementById('btn-submit');
-            btnSubmit.disabled = !selectedOption || isAnswered;
+            btnSubmit.disabled = !currentSelected || isAnswered;
             btnSubmit.style.display = isAnswered ? 'none' : 'block';
 
+            // Feedback / Explicação
             const feedbackBox = document.getElementById('feedback-box');
             if (isAnswered) {
                 showFeedback(q);
@@ -215,39 +219,47 @@
             document.getElementById('btn-next').disabled = (currentIndex === filteredQuestions.length - 1);
         }
 
-        // Estilos Visuais
-        function getOptionStyle(letter, correctLetter, isAnswered) {
+        // Estilos Visuais dos Botões
+        function getOptionStyle(letter, correctLetter, selected, isAnswered) {
             if (!isAnswered) {
-                return selectedOption === letter 
-                    ? "border-blue-600 bg-blue-50 ring-2 ring-blue-200" 
+                return selected === letter 
+                    ? "border-blue-600 bg-blue-50 ring-2 ring-blue-300" 
                     : "border-slate-200 hover:bg-slate-50";
             }
             if (letter === correctLetter) return "border-emerald-500 bg-emerald-50";
-            if (selectedOption === letter && letter !== correctLetter) return "border-rose-500 bg-rose-50";
+            if (selected === letter && letter !== correctLetter) return "border-rose-500 bg-rose-50";
             return "border-slate-200 opacity-60";
         }
 
-        function getBadgeStyle(letter, correctLetter, isAnswered) {
+        function getBadgeStyle(letter, correctLetter, selected, isAnswered) {
             if (!isAnswered) {
-                return selectedOption === letter 
+                return selected === letter 
                     ? "bg-blue-600 text-white border-blue-600" 
                     : "bg-slate-100 text-slate-700 border-slate-300";
             }
             if (letter === correctLetter) return "bg-emerald-600 text-white border-emerald-600";
-            if (selectedOption === letter && letter !== correctLetter) return "bg-rose-600 text-white border-rose-600";
+            if (selected === letter && letter !== correctLetter) return "bg-rose-600 text-white border-rose-600";
             return "bg-slate-100 text-slate-500 border-slate-300";
         }
 
+        // Clique na alternativa (Salva temporariamente e atualiza visual)
         function selectOption(letter) {
-            selectedOption = letter;
+            const q = filteredQuestions[currentIndex];
+            if (userAnswers.hasOwnProperty(q.id)) return; // Se já confirmou, ignora
+
+            tempAnswers[q.id] = letter;
             renderQuestion();
         }
 
+        // Clique no botão "Confirmar Resposta"
         function checkAnswer() {
             const q = filteredQuestions[currentIndex];
-            userAnswers[q.id] = selectedOption;
+            const selected = tempAnswers[q.id];
+            if (!selected) return;
 
-            if (selectedOption === q.correta) {
+            userAnswers[q.id] = selected;
+
+            if (selected === q.correta) {
                 scoreCorrect++;
             } else {
                 scoreWrong++;
@@ -295,7 +307,7 @@
             }
         }
 
-        // Inicia carregando o arquivo JSON
+        // Inicia o app
         loadQuestions();
     </script>
 </body>
