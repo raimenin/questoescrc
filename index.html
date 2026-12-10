@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado CRC - Exame de Suficiência</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans">
+
+    <!-- Cabeçalho -->
+    <header class="bg-blue-900 text-white shadow-md">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">Simulado CRC 🎯</h1>
+                <p class="text-blue-200 text-sm">Preparatório para o Exame de Suficiência do CFC</p>
+            </div>
+            <!-- Placar -->
+            <div class="flex gap-4 bg-blue-800 px-4 py-2 rounded-lg text-sm font-medium">
+                <div class="text-emerald-300">✅ Acertos: <span id="score-correct">0</span></div>
+                <div class="text-rose-300">❌ Erros: <span id="score-wrong">0</span></div>
+                <div class="text-blue-200">📊 Rendimento: <span id="score-percent">0%</span></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-4xl w-full mx-auto px-4 py-8 flex-grow">
+        
+        <!-- Filtros -->
+        <div class="bg-white p-4 rounded-xl shadow-sm mb-6 flex flex-col sm:flex-row gap-4 justify-between items-center border border-slate-200">
+            <div class="flex flex-wrap gap-3 w-full sm:w-auto">
+                <select id="filter-discipline" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5">
+                    <option value="todas">📚 Todas as Disciplinas</option>
+                    <!-- Disciplinas carregadas dinamicamente -->
+                </select>
+
+                <select id="filter-type" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5">
+                    <option value="todas">🗂️ Todas as Origens</option>
+                    <option value="Prova Anterior">Provas Anteriores (CFC)</option>
+                    <option value="Inédita">Questões Inéditas</option>
+                </select>
+            </div>
+            <div class="text-sm text-slate-500 font-medium" id="question-counter">
+                Carregando...
+            </div>
+        </div>
+
+        <!-- Card da Questão -->
+        <div id="question-card" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            
+            <!-- Topo da Questão (Tags) -->
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-wrap gap-2 items-center justify-between">
+                <div class="flex gap-2 items-center">
+                    <span id="q-discipline" class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-1 rounded">Disciplina</span>
+                    <span id="q-source" class="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded">Origem</span>
+                </div>
+                <span id="q-id" class="text-xs text-slate-400 font-mono">#ID</span>
+            </div>
+
+            <!-- Enunciado e Opções -->
+            <div class="p-6">
+                <p id="q-text" class="text-slate-800 text-base leading-relaxed whitespace-pre-line mb-6 font-medium">
+                    Carregando questões do simulado...
+                </p>
+
+                <!-- Alternativas (A, B, C, D) -->
+                <div id="options-container" class="space-y-3"></div>
+
+                <!-- Botão Confirmar -->
+                <div class="mt-6 flex justify-end">
+                    <button id="btn-submit" onclick="checkAnswer()" disabled class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-6 rounded-lg transition">
+                        Confirmar Resposta
+                    </button>
+                </div>
+
+                <!-- Gabarito Comentado -->
+                <div id="feedback-box" class="hidden mt-6 p-5 rounded-lg border">
+                    <h3 id="feedback-title" class="font-bold text-lg mb-2"></h3>
+                    <p id="feedback-explanation" class="text-sm text-slate-700 leading-relaxed"></p>
+                </div>
+            </div>
+
+            <!-- Rodapé de Navegação -->
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-between items-center">
+                <button id="btn-prev" onclick="prevQuestion()" class="text-slate-600 hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-sm flex items-center gap-1 py-2 px-4 rounded-lg hover:bg-slate-200 transition">
+                    ⬅️ Anterior
+                </button>
+                <button id="btn-next" onclick="nextQuestion()" class="bg-slate-800 hover:bg-slate-900 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium text-sm flex items-center gap-1 py-2 px-4 rounded-lg transition">
+                    Próxima ➡️
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer class="text-center py-6 text-slate-500 text-sm">
+        Preparatório CFC • Hospedado no GitHub Pages
+    </footer>
+
+    <!-- Lógica JavaScript -->
+    <script>
+        let allQuestions = [];
+        let filteredQuestions = [];
+        let currentIndex = 0;
+        let selectedOption = null;
+        let userAnswers = {};
+        let scoreCorrect = 0;
+        let scoreWrong = 0;
+
+        // 1. Carregar o arquivo JSON externo
+        async function loadQuestions() {
+            try {
+                const response = await fetch('./questoes.json');
+                if (!response.ok) {
+                    throw new Error(`Erro ao carregar questoes.json (Status ${response.status})`);
+                }
+                allQuestions = await response.json();
+                
+                populateDisciplineFilter();
+                applyFilters();
+            } catch (error) {
+                console.error("Erro:", error);
+                document.getElementById('q-text').innerHTML = `
+                    <div class="text-rose-600 font-bold">Não foi possível carregar as questões.</div>
+                    <p class="text-sm text-slate-600 mt-2">Dica: Se você estiver testando localmente sem servidor, os navegadores bloqueiam o comando <code>fetch</code> por segurança (CORS). No GitHub Pages isso funcionará 100%.</p>
+                `;
+            }
+        }
+
+        // 2. Preencher dropdown de disciplinas automaticamente
+        function populateDisciplineFilter() {
+            const select = document.getElementById('filter-discipline');
+            const disciplines = [...new Set(allQuestions.map(q => q.disciplina))].sort();
+            
+            disciplines.forEach(disc => {
+                const option = document.createElement('option');
+                option.value = disc;
+                option.textContent = disc;
+                select.appendChild(option);
+            });
+        }
+
+        // 3. Aplicar Filtros
+        function applyFilters() {
+            const disc = document.getElementById('filter-discipline').value;
+            const type = document.getElementById('filter-type').value;
+
+            filteredQuestions = allQuestions.filter(q => {
+                const matchDisc = (disc === 'todas') || (q.disciplina === disc);
+                const matchType = (type === 'todas') || (q.tipo === type);
+                return matchDisc && matchType;
+            });
+
+            currentIndex = 0;
+            renderQuestion();
+        }
+
+        // 4. Renderizar a Questão Atual
+        function renderQuestion() {
+            if (filteredQuestions.length === 0) {
+                document.getElementById('q-text').innerText = "Nenhuma questão encontrada para este filtro.";
+                document.getElementById('options-container').innerHTML = "";
+                document.getElementById('question-counter').innerText = "0 questões";
+                document.getElementById('btn-submit').style.display = 'none';
+                document.getElementById('feedback-box').classList.add('hidden');
+                return;
+            }
+
+            const q = filteredQuestions[currentIndex];
+            selectedOption = userAnswers[q.id] || null;
+            const isAnswered = userAnswers.hasOwnProperty(q.id);
+
+            document.getElementById('question-counter').innerText = `Questão ${currentIndex + 1} de ${filteredQuestions.length}`;
+            document.getElementById('q-discipline').innerText = q.disciplina;
+            document.getElementById('q-source').innerText = q.origem;
+            document.getElementById('q-id').innerText = `#${q.id}`;
+            document.getElementById('q-text').innerText = q.enunciado;
+
+            const sourceBadge = document.getElementById('q-source');
+            sourceBadge.className = (q.tipo === "Inédita") 
+                ? "bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-1 rounded"
+                : "bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded";
+
+            // Renderizar Alternativas
+            const container = document.getElementById('options-container');
+            container.innerHTML = "";
+
+            ['A', 'B', 'C', 'D'].forEach(letter => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-4 rounded-lg border transition flex items-start gap-3 ${getOptionStyle(letter, q.correta, isAnswered)}`;
+                btn.disabled = isAnswered;
+                btn.onclick = () => selectOption(letter);
+
+                btn.innerHTML = `
+                    <span class="font-bold px-2.5 py-0.5 rounded text-sm border ${getBadgeStyle(letter, q.correta, isAnswered)}">${letter}</span>
+                    <span class="text-slate-700 font-medium">${q.alternativas[letter]}</span>
+                `;
+                container.appendChild(btn);
+            });
+
+            const btnSubmit = document.getElementById('btn-submit');
+            btnSubmit.disabled = !selectedOption || isAnswered;
+            btnSubmit.style.display = isAnswered ? 'none' : 'block';
+
+            const feedbackBox = document.getElementById('feedback-box');
+            if (isAnswered) {
+                showFeedback(q);
+            } else {
+                feedbackBox.classList.add('hidden');
+            }
+
+            document.getElementById('btn-prev').disabled = (currentIndex === 0);
+            document.getElementById('btn-next').disabled = (currentIndex === filteredQuestions.length - 1);
+        }
+
+        // Estilos Visuais
+        function getOptionStyle(letter, correctLetter, isAnswered) {
+            if (!isAnswered) {
+                return selectedOption === letter 
+                    ? "border-blue-600 bg-blue-50 ring-2 ring-blue-200" 
+                    : "border-slate-200 hover:bg-slate-50";
+            }
+            if (letter === correctLetter) return "border-emerald-500 bg-emerald-50";
+            if (selectedOption === letter && letter !== correctLetter) return "border-rose-500 bg-rose-50";
+            return "border-slate-200 opacity-60";
+        }
+
+        function getBadgeStyle(letter, correctLetter, isAnswered) {
+            if (!isAnswered) {
+                return selectedOption === letter 
+                    ? "bg-blue-600 text-white border-blue-600" 
+                    : "bg-slate-100 text-slate-700 border-slate-300";
+            }
+            if (letter === correctLetter) return "bg-emerald-600 text-white border-emerald-600";
+            if (selectedOption === letter && letter !== correctLetter) return "bg-rose-600 text-white border-rose-600";
+            return "bg-slate-100 text-slate-500 border-slate-300";
+        }
+
+        function selectOption(letter) {
+            selectedOption = letter;
+            renderQuestion();
+        }
+
+        function checkAnswer() {
+            const q = filteredQuestions[currentIndex];
+            userAnswers[q.id] = selectedOption;
+
+            if (selectedOption === q.correta) {
+                scoreCorrect++;
+            } else {
+                scoreWrong++;
+            }
+
+            updateScoreBoard();
+            renderQuestion();
+        }
+
+        function showFeedback(q) {
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackExp = document.getElementById('feedback-explanation');
+            const acertou = userAnswers[q.id] === q.correta;
+
+            feedbackBox.className = `mt-6 p-5 rounded-lg border ${acertou ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`;
+            feedbackTitle.className = `font-bold text-base mb-2 ${acertou ? 'text-emerald-800' : 'text-rose-800'}`;
+            feedbackTitle.innerText = acertou 
+                ? `🎉 Correto! Resposta: Letra ${q.correta}.` 
+                : `💡 Incorreto! O gabarito é Letra ${q.correta}.`;
+            
+            feedbackExp.innerText = q.explicacao;
+            feedbackBox.classList.remove('hidden');
+        }
+
+        function updateScoreBoard() {
+            document.getElementById('score-correct').innerText = scoreCorrect;
+            document.getElementById('score-wrong').innerText = scoreWrong;
+            const total = scoreCorrect + scoreWrong;
+            const percent = total > 0 ? Math.round((scoreCorrect / total) * 100) : 0;
+            document.getElementById('score-percent').innerText = `${percent}%`;
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < filteredQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        // Inicia carregando o arquivo JSON
+        loadQuestions();
+    </script>
+</body>
+</html>
