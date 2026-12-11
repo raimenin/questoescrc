@@ -1052,5 +1052,3 @@ const questionsData = [
   }
 ];
 ```
-
----
