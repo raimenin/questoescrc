@@ -1,4 +1,3 @@
-```javascript
 const questionsData = [
   {
     "id": 301,
