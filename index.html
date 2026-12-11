@@ -1,299 +1,387 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulado CRC - Exame de Suficiência</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Importa o arquivo com as questões -->
-    <script src="questoes.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulado CRC - Exame de Suficiência</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans">
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col justify-between">
 
-    <!-- Cabeçalho -->
-    <header class="bg-blue-900 text-white shadow-md">
-        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight">Simulado CRC 🎯</h1>
-                <p class="text-blue-200 text-sm">Preparatório para o Exame de Suficiência do CFC</p>
-            </div>
-            <!-- Placar -->
-            <div class="flex gap-4 bg-blue-800 px-4 py-2 rounded-lg text-sm font-medium">
-                <div class="text-emerald-300">✅ Acertos: <span id="score-correct">0</span></div>
-                <div class="text-rose-300">❌ Erros: <span id="score-wrong">0</span></div>
-                <div class="text-blue-200">📊 Rendimento: <span id="score-percent">0%</span></div>
-            </div>
+  <!-- Header -->
+  <header class="bg-blue-800 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-5 flex flex-col md:flex-row justify-between items-center gap-4">
+      <div class="text-center md:text-left">
+        <h1 class="text-2xl font-bold tracking-tight flex items-center justify-center md:justify-start gap-2">
+          <span>Simulado CRC</span>
+          <span class="text-red-400 text-xl"><i class="fa-solid fa-bullseye"></i></span>
+        </h1>
+        <p class="text-blue-200 text-xs sm:text-sm mt-1">Preparatório para o Exame de Suficiência do CFC</p>
+      </div>
+
+      <!-- Placar -->
+      <div class="flex items-center gap-3 bg-blue-900/70 border border-blue-700/50 px-4 py-2 rounded-xl text-sm font-medium shadow-inner">
+        <div class="flex items-center gap-1.5 text-emerald-400">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>Acertos: <strong id="score-correct" class="text-white">0</strong></span>
         </div>
-    </header>
-
-    <!-- Conteúdo Principal -->
-    <main class="max-w-4xl w-full mx-auto px-4 py-8 flex-grow">
-        
-        <!-- Filtros -->
-        <div class="bg-white p-4 rounded-xl shadow-sm mb-6 flex flex-col sm:flex-row gap-4 justify-between items-center border border-slate-200">
-            <div class="flex flex-wrap gap-3 w-full sm:w-auto">
-                <select id="filter-discipline" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5">
-                    <option value="todas">📚 Todas as Disciplinas</option>
-                </select>
-
-                <select id="filter-type" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 p-2.5">
-                    <option value="todas">🗂️ Todas as Origens</option>
-                    <option value="Prova Anterior">Provas Anteriores (CFC)</option>
-                    <option value="Inédita">Questões Inéditas</option>
-                </select>
-            </div>
-            <div class="text-sm text-slate-500 font-medium" id="question-counter">
-                Carregando...
-            </div>
+        <span class="text-blue-600">|</span>
+        <div class="flex items-center gap-1.5 text-rose-400">
+          <i class="fa-solid fa-circle-xmark"></i>
+          <span>Erros: <strong id="score-wrong" class="text-white">0</strong></span>
         </div>
+        <span class="text-blue-600">|</span>
+        <div class="flex items-center gap-1.5 text-amber-300">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Rendimento: <strong id="score-pct" class="text-white">0%</strong></span>
+        </div>
+      </div>
+    </div>
+  </header>
 
-        <!-- Card da Questão -->
-        <div id="question-card" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            
-            <!-- Topo da Questão (Tags) -->
-            <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex flex-wrap gap-2 items-center justify-between">
-                <div class="flex gap-2 items-center">
-                    <span id="q-discipline" class="bg-blue-100 text-blue-800 text-xs font-semibold px-2.5 py-1 rounded">Disciplina</span>
-                    <span id="q-source" class="bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded">Origem</span>
-                </div>
-                <span id="q-id" class="text-xs text-slate-400 font-mono">#ID</span>
-            </div>
+  <!-- Conteúdo Principal -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1 flex flex-col gap-6">
 
-            <!-- Enunciado e Opções -->
-            <div class="p-6">
-                <p id="q-text" class="text-slate-800 text-base leading-relaxed whitespace-pre-line mb-6 font-medium">
-                    Carregando questões do simulado...
-                </p>
-
-                <!-- Alternativas (A, B, C, D) -->
-                <div id="options-container" class="space-y-3"></div>
-
-                <!-- Botão Confirmar -->
-                <div class="mt-6 flex justify-end">
-                    <button id="btn-submit" onclick="checkAnswer()" disabled class="bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold py-2.5 px-6 rounded-lg transition shadow-sm">
-                        Confirmar Resposta
-                    </button>
-                </div>
-
-                <!-- Gabarito Comentado -->
-                <div id="feedback-box" class="hidden mt-6 p-5 rounded-lg border">
-                    <h3 id="feedback-title" class="font-bold text-lg mb-2"></h3>
-                    <p id="feedback-explanation" class="text-sm text-slate-700 leading-relaxed"></p>
-                </div>
-            </div>
-
-            <!-- Rodapé de Navegação -->
-            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-between items-center">
-                <button id="btn-prev" onclick="prevQuestion()" class="text-slate-600 hover:text-slate-900 disabled:opacity-40 disabled:cursor-not-allowed font-medium text-sm flex items-center gap-1 py-2 px-4 rounded-lg hover:bg-slate-200 transition">
-                    ⬅️ Anterior
-                </button>
-                <button id="btn-next" onclick="nextQuestion()" class="bg-slate-800 hover:bg-slate-900 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium text-sm flex items-center gap-1 py-2 px-4 rounded-lg transition">
-                    Próxima ➡️
-                </button>
-            </div>
+    <!-- Filtros de Busca -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200/80 flex flex-wrap gap-4 items-center justify-between">
+      <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+        <div class="flex items-center gap-2">
+          <label for="filter-discipline" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Disciplina:</label>
+          <select id="filter-discipline" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2 outline-none">
+            <option value="ALL">Todas as Disciplinas</option>
+          </select>
         </div>
 
-    </main>
+        <div class="flex items-center gap-2">
+          <label for="filter-type" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Origem:</label>
+          <select id="filter-type" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block p-2 outline-none">
+            <option value="ALL">Todas as Origens</option>
+            <option value="Prova Anterior">Provas Anteriores</option>
+            <option value="Inédita">Inéditas</option>
+          </select>
+        </div>
+      </div>
 
-    <!-- Rodapé -->
-    <footer class="text-center py-6 text-slate-500 text-sm">
-        Preparatório CFC • Hospedado no GitHub Pages
-    </footer>
+      <div class="text-xs text-slate-500 font-medium">
+        <span id="question-progress">Carregando...</span>
+      </div>
+    </div>
 
-    <!-- Lógica JavaScript -->
-    <script>
-        let allQuestions = [];
-        let filteredQuestions = [];
-        let currentIndex = 0;
+    <!-- Card da Questão -->
+    <div id="quiz-card" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden flex flex-col justify-between flex-1 min-h-[420px]">
+      
+      <!-- Cabeçalho do Card -->
+      <div class="bg-slate-50/80 px-6 py-3.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
+        <div class="flex items-center gap-2">
+          <span id="badge-discipline" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">
+            Disciplina
+          </span>
+          <span id="badge-origin" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-900 border border-amber-200">
+            Origem
+          </span>
+        </div>
+        <span id="badge-id" class="text-xs font-semibold text-slate-400">#ID</span>
+      </div>
+
+      <!-- Enunciado e Alternativas -->
+      <div class="p-6 sm:p-8 flex-1">
+        <div id="question-text" class="text-slate-800 text-base sm:text-lg leading-relaxed mb-6 font-normal">
+          <div class="flex flex-col items-center justify-center py-12 text-slate-400">
+            <i class="fa-solid fa-spinner fa-spin text-3xl mb-3 text-blue-600"></i>
+            <p>Carregando banco de questões...</p>
+          </div>
+        </div>
+
+        <!-- Lista de Alternativas -->
+        <div id="options-container" class="space-y-3"></div>
+
+        <!-- Área de Resolução e Comentário -->
+        <div id="feedback-container" class="mt-6 hidden rounded-xl p-5 border text-sm sm:text-base leading-relaxed animate-fade-in">
+          <div id="feedback-header" class="font-bold flex items-center gap-2 mb-2 text-base"></div>
+          <div id="feedback-text" class="text-slate-700 whitespace-pre-line"></div>
+        </div>
+      </div>
+
+      <!-- Botões de Ação e Navegação -->
+      <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-wrap justify-between items-center gap-3">
+        <button id="btn-prev" onclick="prevQuestion()" class="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+          <i class="fa-solid fa-arrow-left mr-1.5"></i> Anterior
+        </button>
+
+        <button id="btn-confirm" onclick="checkAnswer()" disabled class="px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed transition shadow-sm">
+          Confirmar Resposta
+        </button>
+
+        <button id="btn-next" onclick="nextQuestion()" class="px-4 py-2 text-sm font-medium text-white bg-slate-800 rounded-lg hover:bg-slate-900 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-sm">
+          Próxima <i class="fa-solid fa-arrow-right ml-1.5"></i>
+        </button>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="text-center py-4 text-xs text-slate-400">
+    Preparatório CFC • Hospedado no GitHub Pages
+  </footer>
+
+  <!-- Script da Aplicação -->
+  <script>
+    let allQuestions = [];
+    let filteredQuestions = [];
+    let currentIndex = 0;
+    
+    let tempAnswers = {};
+    let userAnswers = {};
+    let stats = { correct: 0, wrong: 0 };
+
+    // Carregador robusto com suporte a cache-busting
+    async function loadData() {
+      // 1. Tentar pegar se já foi carregado via tag script
+      if (typeof questionsData !== 'undefined' && Array.isArray(questionsData) && questionsData.length > 0) {
+        initSimulator(questionsData);
+        return;
+      }
+
+      // 2. Tentar buscar dinamicamente o arquivo questoes.js
+      try {
+        const response = await fetch('./questoes.js?v=' + Date.now());
+        if (!response.ok) {
+          throw new Error('Arquivo questoes.js retornou erro HTTP ' + response.status);
+        }
+        const text = await response.text();
         
-        let tempAnswers = {};
-        let userAnswers = {};
-        
-        let scoreCorrect = 0;
-        let scoreWrong = 0;
+        // Avalia o script com segurança
+        const executeScript = new Function(text + '; return (typeof questionsData !== "undefined" ? questionsData : null);');
+        const data = executeScript();
 
-        function loadQuestions() {
-            if (typeof questionsData !== 'undefined' && questionsData.length > 0) {
-                allQuestions = questionsData;
-                populateDisciplineFilter();
-                applyFilters();
-            } else {
-                document.getElementById('q-text').innerText = "Erro: o arquivo questoes.js não foi encontrado.";
-            }
+        if (data && Array.isArray(data) && data.length > 0) {
+          initSimulator(data);
+        } else {
+          throw new Error('A variável questionsData não foi encontrada dentro do questoes.js');
+        }
+      } catch (err) {
+        document.getElementById('question-text').innerHTML = `
+          <div class="bg-red-50 border border-red-200 text-red-700 p-5 rounded-xl">
+            <h3 class="font-bold text-base mb-2 flex items-center gap-2">
+              <i class="fa-solid fa-triangle-exclamation text-red-500"></i> Erro ao carregar as questões
+            </h3>
+            <p class="text-sm mb-3 font-mono bg-white p-2 rounded border border-red-100">${err.message}</p>
+            <p class="text-xs text-red-600">
+              Certifique-se de que o arquivo <strong>questoes.js</strong> está no mesmo repositório na raiz e commitado no GitHub.
+            </p>
+          </div>
+        `;
+        document.getElementById('question-progress').innerText = "Erro ao carregar";
+      }
+    }
+
+    function initSimulator(data) {
+      allQuestions = data;
+      populateDisciplineFilter();
+      applyFilters();
+
+      document.getElementById('filter-discipline').addEventListener('change', applyFilters);
+      document.getElementById('filter-type').addEventListener('change', applyFilters);
+    }
+
+    function populateDisciplineFilter() {
+      const select = document.getElementById('filter-discipline');
+      select.innerHTML = '<option value="ALL">Todas as Disciplinas</option>';
+      const disciplines = [...new Set(allQuestions.map(q => q.disciplina))].filter(Boolean).sort();
+      disciplines.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        select.appendChild(opt);
+      });
+    }
+
+    function applyFilters() {
+      const disc = document.getElementById('filter-discipline').value;
+      const type = document.getElementById('filter-type').value;
+
+      filteredQuestions = allQuestions.filter(q => {
+        const matchDisc = (disc === 'ALL' || q.disciplina === disc);
+        const matchType = (type === 'ALL' || q.tipo === type);
+        return matchDisc && matchType;
+      });
+
+      currentIndex = 0;
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const qText = document.getElementById('question-text');
+      const optContainer = document.getElementById('options-container');
+      const badgeDisc = document.getElementById('badge-discipline');
+      const badgeOrig = document.getElementById('badge-origin');
+      const badgeId = document.getElementById('badge-id');
+      const progress = document.getElementById('question-progress');
+      const feedbackCont = document.getElementById('feedback-container');
+      const btnConfirm = document.getElementById('btn-confirm');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+
+      if (filteredQuestions.length === 0) {
+        qText.innerHTML = '<p class="text-slate-500 italic">Nenhuma questão encontrada com os filtros selecionados.</p>';
+        optContainer.innerHTML = '';
+        feedbackCont.classList.add('hidden');
+        badgeDisc.innerText = '-';
+        badgeOrig.innerText = '-';
+        badgeId.innerText = '#0';
+        progress.innerText = '0 de 0';
+        btnConfirm.disabled = true;
+        btnPrev.disabled = true;
+        btnNext.disabled = true;
+        return;
+      }
+
+      const q = filteredQuestions[currentIndex];
+
+      progress.innerText = `Questão ${currentIndex + 1} de ${filteredQuestions.length}`;
+      badgeDisc.innerText = q.disciplina || 'Geral';
+      badgeOrig.innerText = q.origem || (q.tipo === 'Inédita' ? 'Inédita' : 'CFC');
+      badgeId.innerText = `#${q.id}`;
+      qText.innerHTML = `<p class="whitespace-pre-line">${q.enunciado}</p>`;
+
+      btnPrev.disabled = (currentIndex === 0);
+      btnNext.disabled = (currentIndex === filteredQuestions.length - 1);
+
+      optContainer.innerHTML = '';
+      const isAnswered = userAnswers[q.id] !== undefined;
+      const currentSelected = isAnswered ? userAnswers[q.id] : tempAnswers[q.id];
+
+      btnConfirm.disabled = isAnswered || !currentSelected;
+
+      Object.entries(q.alternativas).forEach(([key, value]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left p-3.5 sm:p-4 rounded-xl border text-sm sm:text-base flex items-start gap-3 transition-all ${
+          isAnswered ? 'cursor-default' : 'cursor-pointer hover:border-blue-400 hover:bg-blue-50/40'
+        }`;
+
+        if (!isAnswered) {
+          if (currentSelected === key) {
+            btn.className += ' border-blue-600 bg-blue-50/80 ring-2 ring-blue-500/20 font-medium text-blue-900';
+          } else {
+            btn.className += ' border-slate-200 bg-white text-slate-700';
+          }
+          btn.onclick = () => selectOption(key);
+        } else {
+          if (key === q.correta) {
+            btn.className += ' border-emerald-500 bg-emerald-50 text-emerald-900 font-medium ring-1 ring-emerald-500';
+          } else if (key === userAnswers[q.id] && key !== q.correta) {
+            btn.className += ' border-rose-400 bg-rose-50 text-rose-900';
+          } else {
+            btn.className += ' border-slate-200 bg-slate-50 text-slate-400 opacity-60';
+          }
         }
 
-        function populateDisciplineFilter() {
-            const select = document.getElementById('filter-discipline');
-            select.innerHTML = '<option value="todas">📚 Todas as Disciplinas</option>';
-            const disciplines = [...new Set(allQuestions.map(q => q.disciplina))].sort();
-            
-            disciplines.forEach(disc => {
-                const option = document.createElement('option');
-                option.value = disc;
-                option.textContent = disc;
-                select.appendChild(option);
-            });
-        }
+        const badgeLetter = document.createElement('span');
+        badgeLetter.className = `flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+          currentSelected === key && !isAnswered
+            ? 'bg-blue-600 text-white'
+            : isAnswered && key === q.correta
+            ? 'bg-emerald-600 text-white'
+            : isAnswered && key === userAnswers[q.id]
+            ? 'bg-rose-500 text-white'
+            : 'bg-slate-100 text-slate-600 border border-slate-300'
+        }`;
+        badgeLetter.innerText = key;
 
-        function applyFilters() {
-            const disc = document.getElementById('filter-discipline').value;
-            const type = document.getElementById('filter-type').value;
+        const textSpan = document.createElement('span');
+        textSpan.className = 'flex-1 pt-0.5 leading-snug';
+        textSpan.innerText = value;
 
-            filteredQuestions = allQuestions.filter(q => {
-                const matchDisc = (disc === 'todas') || (q.disciplina === disc);
-                const matchType = (type === 'todas') || (q.tipo === type);
-                return matchDisc && matchType;
-            });
+        btn.appendChild(badgeLetter);
+        btn.appendChild(textSpan);
+        optContainer.appendChild(btn);
+      });
 
-            currentIndex = 0;
-            renderQuestion();
-        }
+      if (isAnswered) {
+        showFeedback(q, userAnswers[q.id]);
+      } else {
+        feedbackCont.classList.add('hidden');
+      }
+    }
 
-        function renderQuestion() {
-            if (filteredQuestions.length === 0) {
-                document.getElementById('q-text').innerText = "Nenhuma questão encontrada para este filtro.";
-                document.getElementById('options-container').innerHTML = "";
-                document.getElementById('question-counter').innerText = "0 questões";
-                document.getElementById('btn-submit').style.display = 'none';
-                document.getElementById('feedback-box').classList.add('hidden');
-                return;
-            }
+    function selectOption(key) {
+      const q = filteredQuestions[currentIndex];
+      if (userAnswers[q.id]) return;
+      tempAnswers[q.id] = key;
+      renderQuestion();
+    }
 
-            const q = filteredQuestions[currentIndex];
-            const isAnswered = userAnswers.hasOwnProperty(q.id);
-            const currentSelected = isAnswered ? userAnswers[q.id] : tempAnswers[q.id];
+    function checkAnswer() {
+      const q = filteredQuestions[currentIndex];
+      const selected = tempAnswers[q.id];
+      if (!selected || userAnswers[q.id]) return;
 
-            document.getElementById('question-counter').innerText = `Questão ${currentIndex + 1} de ${filteredQuestions.length}`;
-            document.getElementById('q-discipline').innerText = q.disciplina;
-            document.getElementById('q-source').innerText = q.origem;
-            document.getElementById('q-id').innerText = `#${q.id}`;
-            document.getElementById('q-text').innerText = q.enunciado;
+      userAnswers[q.id] = selected;
 
-            const sourceBadge = document.getElementById('q-source');
-            sourceBadge.className = (q.tipo === "Inédita") 
-                ? "bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-1 rounded"
-                : "bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded";
+      if (selected === q.correta) {
+        stats.correct++;
+      } else {
+        stats.wrong++;
+      }
 
-            const container = document.getElementById('options-container');
-            container.innerHTML = "";
+      updateScoreboard();
+      renderQuestion();
+    }
 
-            ['A', 'B', 'C', 'D'].forEach(letter => {
-                const btn = document.createElement('button');
-                btn.type = "button";
-                btn.className = `w-full text-left p-4 rounded-lg border transition flex items-start gap-3 cursor-pointer ${getOptionStyle(letter, q.correta, currentSelected, isAnswered)}`;
-                btn.disabled = isAnswered;
-                btn.onclick = () => selectOption(letter);
+    function showFeedback(q, userChoice) {
+      const fb = document.getElementById('feedback-container');
+      const header = document.getElementById('feedback-header');
+      const text = document.getElementById('feedback-text');
 
-                btn.innerHTML = `
-                    <span class="font-bold px-2.5 py-0.5 rounded text-sm border ${getBadgeStyle(letter, q.correta, currentSelected, isAnswered)}">${letter}</span>
-                    <span class="text-slate-700 font-medium">${q.alternativas[letter]}</span>
-                `;
-                container.appendChild(btn);
-            });
+      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-rose-50', 'border-rose-200');
 
-            const btnSubmit = document.getElementById('btn-submit');
-            btnSubmit.disabled = !currentSelected || isAnswered;
-            btnSubmit.style.display = isAnswered ? 'none' : 'block';
+      if (userChoice === q.correta) {
+        fb.classList.add('bg-emerald-50', 'border-emerald-200');
+        header.className = 'font-bold flex items-center gap-2 mb-2 text-base text-emerald-800';
+        header.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600"></i> Resposta Correta!';
+      } else {
+        fb.classList.add('bg-rose-50', 'border-rose-200');
+        header.className = 'font-bold flex items-center gap-2 mb-2 text-base text-rose-800';
+        header.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600"></i> Resposta Incorreta (Gabarito: <strong>${q.correta}</strong>)`;
+      }
 
-            const feedbackBox = document.getElementById('feedback-box');
-            if (isAnswered) {
-                showFeedback(q);
-            } else {
-                feedbackBox.classList.add('hidden');
-            }
+      text.innerHTML = `<strong>Justificativa Técnica:</strong><br>${q.explicacao || 'Sem comentário disponível.'}`;
+    }
 
-            document.getElementById('btn-prev').disabled = (currentIndex === 0);
-            document.getElementById('btn-next').disabled = (currentIndex === filteredQuestions.length - 1);
-        }
+    function updateScoreboard() {
+      document.getElementById('score-correct').innerText = stats.correct;
+      document.getElementById('score-wrong').innerText = stats.wrong;
+      const total = stats.correct + stats.wrong;
+      const pct = total > 0 ? Math.round((stats.correct / total) * 100) : 0;
+      document.getElementById('score-pct').innerText = `${pct}%`;
+    }
 
-        function getOptionStyle(letter, correctLetter, selected, isAnswered) {
-            if (!isAnswered) {
-                return selected === letter 
-                    ? "border-blue-600 bg-blue-50 ring-2 ring-blue-300" 
-                    : "border-slate-200 hover:bg-slate-50";
-            }
-            if (letter === correctLetter) return "border-emerald-500 bg-emerald-50";
-            if (selected === letter && letter !== correctLetter) return "border-rose-500 bg-rose-50";
-            return "border-slate-200 opacity-60";
-        }
+    function prevQuestion() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
 
-        function getBadgeStyle(letter, correctLetter, selected, isAnswered) {
-            if (!isAnswered) {
-                return selected === letter 
-                    ? "bg-blue-600 text-white border-blue-600" 
-                    : "bg-slate-100 text-slate-700 border-slate-300";
-            }
-            if (letter === correctLetter) return "bg-emerald-600 text-white border-emerald-600";
-            if (selected === letter && letter !== correctLetter) return "bg-rose-600 text-white border-rose-600";
-            return "bg-slate-100 text-slate-500 border-slate-300";
-        }
+    function nextQuestion() {
+      if (currentIndex < filteredQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      }
+    }
 
-        function selectOption(letter) {
-            const q = filteredQuestions[currentIndex];
-            if (userAnswers.hasOwnProperty(q.id)) return;
-
-            tempAnswers[q.id] = letter;
-            renderQuestion();
-        }
-
-        function checkAnswer() {
-            const q = filteredQuestions[currentIndex];
-            const selected = tempAnswers[q.id];
-            if (!selected) return;
-
-            userAnswers[q.id] = selected;
-
-            if (selected === q.correta) {
-                scoreCorrect++;
-            } else {
-                scoreWrong++;
-            }
-
-            updateScoreBoard();
-            renderQuestion();
-        }
-
-        function showFeedback(q) {
-            const feedbackBox = document.getElementById('feedback-box');
-            const feedbackTitle = document.getElementById('feedback-title');
-            const feedbackExp = document.getElementById('feedback-explanation');
-            const acertou = userAnswers[q.id] === q.correta;
-
-            feedbackBox.className = `mt-6 p-5 rounded-lg border ${acertou ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`;
-            feedbackTitle.className = `font-bold text-base mb-2 ${acertou ? 'text-emerald-800' : 'text-rose-800'}`;
-            feedbackTitle.innerText = acertou 
-                ? `🎉 Correto! Resposta: Letra ${q.correta}.` 
-                : `💡 Incorreto! O gabarito é Letra ${q.correta}.`;
-            
-            feedbackExp.innerText = q.explicacao;
-            feedbackBox.classList.remove('hidden');
-        }
-
-        function updateScoreBoard() {
-            document.getElementById('score-correct').innerText = scoreCorrect;
-            document.getElementById('score-wrong').innerText = scoreWrong;
-            const total = scoreCorrect + scoreWrong;
-            const percent = total > 0 ? Math.round((scoreCorrect / total) * 100) : 0;
-            document.getElementById('score-percent').innerText = `${percent}%`;
-        }
-
-        function prevQuestion() {
-            if (currentIndex > 0) {
-                currentIndex--;
-                renderQuestion();
-            }
-        }
-
-        function nextQuestion() {
-            if (currentIndex < filteredQuestions.length - 1) {
-                currentIndex++;
-                renderQuestion();
-            }
-        }
-
-        // Inicia carregando os dados
-        loadQuestions();
-    </script>
+    // Inicia o carregador ao carregar a página
+    window.addEventListener('DOMContentLoaded', loadData);
+  </script>
 </body>
 </html>
-```
