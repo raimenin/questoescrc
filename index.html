@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simulado CRC - Exame de Suficiência</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Importa o arquivo com as questões -->
+    <script src="questoes.js"></script>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans">
 
@@ -98,41 +100,31 @@
         Preparatório CFC • Hospedado no GitHub Pages
     </footer>
 
-    <!-- Lógica JavaScript Corrigida -->
+    <!-- Lógica JavaScript -->
     <script>
         let allQuestions = [];
         let filteredQuestions = [];
         let currentIndex = 0;
         
-        let tempAnswers = {}; // Armazena o clique atual antes de confirmar { idQuestao: 'A' }
-        let userAnswers = {}; // Armazena as respostas confirmadas { idQuestao: 'A' }
+        let tempAnswers = {};
+        let userAnswers = {};
         
         let scoreCorrect = 0;
         let scoreWrong = 0;
 
-        // 1. Carregar o arquivo JSON externo
-        async function loadQuestions() {
-            try {
-                const response = await fetch('./questoes.json');
-                if (!response.ok) {
-                    throw new Error(`Erro ao carregar questoes.json (Status ${response.status})`);
-                }
-                allQuestions = await response.json();
-                
+        function loadQuestions() {
+            if (typeof questionsData !== 'undefined' && questionsData.length > 0) {
+                allQuestions = questionsData;
                 populateDisciplineFilter();
                 applyFilters();
-            } catch (error) {
-                console.error("Erro:", error);
-                document.getElementById('q-text').innerHTML = `
-                    <div class="text-rose-600 font-bold">Não foi possível carregar as questões.</div>
-                    <p class="text-sm text-slate-600 mt-2">Dica: Se estiver testando no computador, utilize o Live Server do VS Code ou publique no GitHub Pages para permitir requisições locais.</p>
-                `;
+            } else {
+                document.getElementById('q-text').innerText = "Erro: o arquivo questoes.js não foi encontrado.";
             }
         }
 
-        // 2. Preencher dropdown de disciplinas
         function populateDisciplineFilter() {
             const select = document.getElementById('filter-discipline');
+            select.innerHTML = '<option value="todas">📚 Todas as Disciplinas</option>';
             const disciplines = [...new Set(allQuestions.map(q => q.disciplina))].sort();
             
             disciplines.forEach(disc => {
@@ -143,7 +135,6 @@
             });
         }
 
-        // 3. Aplicar Filtros
         function applyFilters() {
             const disc = document.getElementById('filter-discipline').value;
             const type = document.getElementById('filter-type').value;
@@ -158,7 +149,6 @@
             renderQuestion();
         }
 
-        // 4. Renderizar a Questão Atual
         function renderQuestion() {
             if (filteredQuestions.length === 0) {
                 document.getElementById('q-text').innerText = "Nenhuma questão encontrada para este filtro.";
@@ -184,7 +174,6 @@
                 ? "bg-purple-100 text-purple-800 text-xs font-semibold px-2.5 py-1 rounded"
                 : "bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-1 rounded";
 
-            // Renderizar Alternativas (A, B, C, D)
             const container = document.getElementById('options-container');
             container.innerHTML = "";
 
@@ -202,12 +191,10 @@
                 container.appendChild(btn);
             });
 
-            // Botão Confirmar
             const btnSubmit = document.getElementById('btn-submit');
             btnSubmit.disabled = !currentSelected || isAnswered;
             btnSubmit.style.display = isAnswered ? 'none' : 'block';
 
-            // Feedback / Explicação
             const feedbackBox = document.getElementById('feedback-box');
             if (isAnswered) {
                 showFeedback(q);
@@ -219,7 +206,6 @@
             document.getElementById('btn-next').disabled = (currentIndex === filteredQuestions.length - 1);
         }
 
-        // Estilos Visuais dos Botões
         function getOptionStyle(letter, correctLetter, selected, isAnswered) {
             if (!isAnswered) {
                 return selected === letter 
@@ -242,16 +228,14 @@
             return "bg-slate-100 text-slate-500 border-slate-300";
         }
 
-        // Clique na alternativa (Salva temporariamente e atualiza visual)
         function selectOption(letter) {
             const q = filteredQuestions[currentIndex];
-            if (userAnswers.hasOwnProperty(q.id)) return; // Se já confirmou, ignora
+            if (userAnswers.hasOwnProperty(q.id)) return;
 
             tempAnswers[q.id] = letter;
             renderQuestion();
         }
 
-        // Clique no botão "Confirmar Resposta"
         function checkAnswer() {
             const q = filteredQuestions[currentIndex];
             const selected = tempAnswers[q.id];
@@ -307,8 +291,9 @@
             }
         }
 
-        // Inicia o app
+        // Inicia carregando os dados
         loadQuestions();
     </script>
 </body>
 </html>
+```
